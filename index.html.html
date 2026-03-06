@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goodle - Search</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#f4f4f4;
+text-align:center;
+}
+
+.logo{
+font-size:60px;
+font-weight:bold;
+margin-top:40px;
+}
+
+.logo span:nth-child(1){color:#4285F4;}
+.logo span:nth-child(2){color:#EA4335;}
+.logo span:nth-child(3){color:#FBBC05;}
+.logo span:nth-child(4){color:#4285F4;}
+.logo span:nth-child(5){color:#34A853;}
+.logo span:nth-child(6){color:#EA4335;}
+
+input{
+width:400px;
+padding:12px;
+font-size:18px;
+border-radius:25px;
+border:1px solid #ccc;
+}
+
+button{
+padding:10px 18px;
+border:none;
+border-radius:20px;
+background:#4285F4;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+opacity:0.8;
+}
+
+#results{
+margin:40px auto;
+max-width:800px;
+text-align:left;
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.result-item{
+margin-bottom:20px;
+padding-bottom:10px;
+border-bottom:1px solid #eee;
+}
+</style>
+</head>
+
+<body>
+
+<div class="logo">
+<span>G</span><span>o</span><span>o</span><span>d</span><span>l</span><span>e</span>
+</div>
+
+<input type="text" id="query" placeholder="Szukaj...">
+<button onclick="search()">Szukaj</button>
+
+<div id="results"></div>
+
+<script>
+
+async function search(){
+let q=document.getElementById("query").value;
+if(q.trim()=="") return;
+
+document.getElementById("results").innerHTML="Ładowanie...";
+
+let url="https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_redirect=1&no_html=1";
+
+try{
+let res=await fetch(url);
+let data=await res.json();
+
+let output="";
+
+if(data.AbstractText){
+output+="<div class='result-item'><h3>"+data.Heading+"</h3><p>"+data.AbstractText+"</p></div>";
+}
+
+if(data.RelatedTopics){
+data.RelatedTopics.forEach(topic=>{
+if(topic.Text){
+output+="<div class='result-item'><p>"+topic.Text+"</p></div>";
+}
+});
+}
+
+if(output==""){
+output="Brak wyników lub brak dostępu do danych.";
+}
+
+document.getElementById("results").innerHTML=output;
+
+}catch(e){
+document.getElementById("results").innerHTML="Błąd podczas pobierania danych.";
+}
+}
+
+</script>
+
+</body>
+</html>
+
